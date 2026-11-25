@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#f6faf8">
+    <title>AdotaPet — Mais amor, menos abandono</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="#inicio" aria-label="AdotaPet — início">
+            <span class="brand-mark" aria-hidden="true">🐾</span>
+            <span><strong>AdotaPet</strong><small>Mais amor, menos abandono</small></span>
+        </a>
+        <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Abrir menu" aria-expanded="false">☰</button>
+        <nav class="main-nav" id="main-nav" aria-label="Navegação principal">
+            <a href="#inicio" data-view="inicio" class="active">Início</a>
+            <a href="#animais" data-view="animais">Animais</a>
+            <a href="#adotar" data-view="adotar">Quero adotar</a>
+            <a href="#login" data-view="login">Entrar</a>
+            <a href="#painel" data-view="painel" id="admin-nav-link" hidden>Administração</a>
+        </nav>
+        <button class="icon-button" type="button" aria-label="Buscar animais" data-view-link="animais">⌕</button>
+    </header>
+
+    <main>
+        <p class="api-status" id="api-status" role="status" aria-live="polite" hidden></p>
+        <section class="page-view active" id="view-inicio" data-page="inicio">
+            <div class="hero">
+                <div class="hero-copy">
+                    <span class="eyebrow">ADOÇÃO RESPONSÁVEL</span>
+                    <h1>Encontre seu<br>novo melhor amigo</h1>
+                    <p>Aqui, cada animal tem uma história e espera por uma nova chance de ser feliz.</p>
+                    <a class="button button-coral" href="#animais" data-view-link="animais">Ver animais disponíveis <span aria-hidden="true">→</span></a>
+                </div>
+                <img class="hero-photo" src="imagens/filhotes.png" alt="Cinco filhotes de cachorro juntos">
+                <span class="hero-paw paw-one" aria-hidden="true">🐾</span>
+                <span class="hero-paw paw-two" aria-hidden="true">♡</span>
+            </div>
+
+            <div class="values-row">
+                <article class="value-item"><span class="value-icon">🐾</span><div><h2>Adote</h2><p>Dê lar a quem mais precisa.</p></div></article>
+                <article class="value-item"><span class="value-icon">♡</span><div><h2>Cuide</h2><p>Ofereça amor, respeito e carinho.</p></div></article>
+                <article class="value-item"><span class="value-icon">⌂</span><div><h2>Transforme</h2><p>Uma adoção muda duas vidas.</p></div></article>
+            </div>
+
+            <section class="content-section">
+                <div class="section-heading">
+                    <div><span class="eyebrow">UM LAR PODE MUDAR TUDO</span><h2>Animais em destaque</h2></div>
+                    <a class="text-link" href="#animais" data-view-link="animais">Ver todos <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="featured-grid" id="animais-destaque"></div>
+            </section>
+        </section>
+
+        <section class="page-view" id="view-animais" data-page="animais">
+            <div class="page-title">
+                <span class="title-icon" aria-hidden="true">🐾</span>
+                <div><h1>Nossos animais</h1><p>Conheça todos os pets disponíveis para adoção.</p></div>
+                <span class="title-decoration" aria-hidden="true">♡</span>
+            </div>
+            <div class="catalog-layout">
+                <aside class="filter-panel">
+                    <label class="search-label" for="busca-animal">Buscar por nome...</label>
+                    <div class="search-box"><input id="busca-animal" type="search" placeholder="Ex.: Luna" autocomplete="off"><button id="limpar-busca" type="button" aria-label="Limpar busca">×</button></div>
+                    <h2>Filtrar por categoria</h2>
+                    <div id="lista-categorias" class="category-list" aria-label="Categorias"></div>
+                    <button class="clear-filters" id="limpar-filtros" type="button">Limpar filtros</button>
+                </aside>
+                <section class="catalog-results" aria-live="polite">
+                    <div class="results-heading"><p id="resultado-contagem">Carregando animais...</p><span>Todos merecem uma família</span></div>
+                    <div class="animal-grid" id="vitrine-animais"></div>
+                </section>
+            </div>
+        </section>
+
+        <section class="page-view" id="view-adotar" data-page="adotar">
+            <div class="page-title">
+                <span class="title-icon" aria-hidden="true">♡</span>
+                <div><h1>Quero adotar</h1><p>Um novo começo começa com um gesto de carinho.</p></div>
+            </div>
+            <div class="adoption-content">
+                <article class="adoption-intro">
+                    <span class="eyebrow">COMO FUNCIONA?</span>
+                    <h2>Uma amizade para a vida toda</h2>
+                    <p>Escolha um animal que combine com sua família e preencha seus dados para demonstrar interesse.</p>
+                    <ol class="steps-list">
+                        <li><span>1</span><div><strong>Escolha seu pet</strong><small>Conheça os animais disponíveis.</small></div></li>
+                        <li><span>2</span><div><strong>Conte um pouco sobre você</strong><small>Preencha o formulário de interesse.</small></div></li>
+                        <li><span>3</span><div><strong>Prepare-se para uma nova amizade</strong><small>A equipe entrará em contato para combinar os próximos passos.</small></div></li>
+                    </ol>
+                </article>
+                <section class="adoption-form-card">
+                    <h2>Demonstrar interesse</h2>
+                    <p id="texto-pet-selecionado">Selecione um pet na página de animais.</p>
+                    <form id="form-adoção">
+                        <label class="form-group" for="nome-candidato">Seu nome<input type="text" id="nome-candidato" placeholder="Digite seu nome completo" required></label>
+                        <label class="form-group" for="email-candidato">Seu e-mail<input type="email" id="email-candidato" placeholder="voce@email.com" autocomplete="email" required></label>
+                        <label class="form-group" for="data-visita">Data preferida para visita<input type="date" id="data-visita" required></label>
+                        <label class="checkbox-group" for="termo-aceito"><input type="checkbox" id="termo-aceito" required><span>Li e aceito os termos de adoção responsável.</span></label>
+                        <button class="button button-green full-width" type="submit">Enviar interesse <span aria-hidden="true">→</span></button>
+                    </form>
+                    <div id="confirmacao" class="form-message" role="status" aria-live="polite"></div>
+                    <a class="text-link form-browse-link" href="#animais" data-view-link="animais">Ainda não escolheu? Veja os animais</a>
+                    <p class="demo-notice">A solicitação será salva para a equipe responsável entrar em contato.</p>
+                </section>
+            </div>
+        </section>
+
+        <section class="page-view login-view" id="view-login" data-page="login">
+            <div class="login-photo">
+                <img src="imagens/filhotes.png" alt="Cinco filhotes de cachorro à procura de um lar">
+                <div class="login-photo-caption"><span>Juntos</span><span>por um futuro</span><span>melhor <b>♡</b></span></div>
+            </div>
+            <div class="login-card">
+                <span class="login-paw" aria-hidden="true">🐾</span>
+                <h1>Acesso administrativo</h1>
+                <p>Entre com a conta de administrador para continuar.</p>
+                <form id="login-form">
+                    <label class="form-group" for="login-email">E-mail administrativo<input type="email" id="login-email" placeholder="admin@adotapet.local" autocomplete="username" required></label>
+                    <label class="form-group" for="login-senha">Senha<input type="password" id="login-senha" placeholder="Digite sua senha" autocomplete="current-password" required></label>
+                    <button class="button button-green full-width" type="submit">Entrar</button>
+                </form>
+                <div id="login-message" class="form-message" role="status" aria-live="polite"></div>
+                <p class="login-register">Acesso exclusivo para administradores autorizados.</p>
+                <p class="demo-notice">Configure ADMIN_EMAIL, ADMIN_PASSWORD e SESSION_SECRET em backend/.env para habilitar o acesso.</p>
+            </div>
+        </section>
+
+        <section class="page-view admin-view" id="view-painel" data-page="painel">
+            <aside class="admin-sidebar">
+                <div class="admin-user"><span class="avatar">A</span><div><strong>Administrador</strong><small id="admin-email">Conta autenticada</small></div></div>
+                <nav aria-label="Menu administrativo">
+                    <a class="selected" href="#painel" data-view="painel">⌂ <span>Painel</span></a>
+                    <a href="#animais" data-view="animais">🐾 <span>Animais</span></a>
+                    <a href="#solicitacoes" data-view="solicitacoes">♡ <span>Solicitações</span></a>
+                    <a href="#login" data-view="login">⚙ <span>Configurações</span></a>
+                </nav>
+                <button class="admin-logout" id="admin-logout" type="button">Sair da conta</button>
+                <p class="sidebar-note">Acesso restrito a uma conta de administrador autenticada.</p>
+            </aside>
+            <div class="admin-content">
+                <div class="admin-heading"><div><h1>Painel administrativo</h1><p>Resumo dos dados disponíveis no AdotaPet.</p></div><span class="admin-date" id="admin-date"></span></div>
+                <div class="admin-error" id="admin-error" role="alert" hidden></div>
+                <div class="stats-grid">
+                    <article class="stat-card"><span>🐾</span><div><small>Total de animais</small><strong id="stat-animais">—</strong></div></article>
+                    <article class="stat-card"><span>♡</span><div><small>Categorias</small><strong id="stat-categorias">—</strong></div></article>
+                    <article class="stat-card"><span>▤</span><div><small>Solicitações</small><strong id="stat-solicitacoes">—</strong></div></article>
+                    <article class="stat-card"><span>♙</span><div><small>Usuários</small><strong>Não disponível</strong></div></article>
+                </div>
+                <div class="admin-panels">
+                    <section class="admin-table-card"><div class="admin-card-heading"><div><h2>Animais cadastrados</h2><p>Lista carregada do banco de dados.</p></div><a class="text-link" href="#animais" data-view-link="animais">Ver todos →</a></div><div id="admin-animal-list" class="admin-animal-list"></div></section>
+                    <section class="quick-actions"><h2>Acesso rápido</h2><a href="#animais" data-view-link="animais">🐾 <span>Conhecer animais</span><b>→</b></a><a href="#adotar" data-view-link="adotar">♡ <span>Ver como adotar</span><b>→</b></a><p>Os pedidos de adoção aparecem abaixo e podem ser atualizados pela equipe.</p></section>
+                </div>
+                <section class="admin-table-card admin-requests-card" id="admin-requests">
+                    <div class="admin-card-heading"><div><h2>Solicitações de adoção</h2><p>Pedidos enviados pelo formulário público.</p></div></div>
+                    <div class="admin-requests-wrap">
+                        <table class="admin-requests-table">
+                            <thead><tr><th>Candidato</th><th>E-mail</th><th>Animal</th><th>Visita</th><th>Solicitado em</th><th>Status</th></tr></thead>
+                            <tbody id="admin-request-list"><tr><td colspan="6">Carregando solicitações...</td></tr></tbody>
+                        </table>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <a class="footer-brand" href="#inicio" data-view-link="inicio"><span aria-hidden="true">🐾</span> AdotaPet</a>
+        <small>© 2026 AdotaPet. Todos os direitos reservados.</small>
+        <small>Desenvolvido por Gabriela Mario · Projeto DW1 4º Bimestre</small>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<section class="page-view login-view active" id="view-login" data-page="login">
+    <div class="login-card">
+        <span class="login-paw" aria-hidden="true">🐾</span>
+        <h1>Acesso administrativo</h1>
+        <p>Entre com a conta de administrador para continuar.</p>
+        <form id="login-form">
+            <label class="form-group" for="login-email">E-mail administrativo<input type="email" id="login-email" placeholder="admin@adotapet.local" autocomplete="username" required></label>
+            <label class="form-group" for="login-senha">Senha<input type="password" id="login-senha" placeholder="Digite sua senha" autocomplete="current-password" required></label>
+            <button class="button button-green full-width" type="submit">Entrar</button>
+        </form>
+        <div id="login-message" class="form-message" role="status" aria-live="polite"></div>
+        <p class="login-register">Acesso exclusivo para administradores autorizados.</p>
+        <p class="demo-notice">Configure ADMIN_EMAIL, ADMIN_PASSWORD e SESSION_SECRET em backend/.env para habilitar o acesso.</p>
+    </div>
+</section>

@@ -1,0 +1,32 @@
+<section class="page-view active" id="view-adotar" data-page="adotar">
+    <div class="page-title">
+        <span class="title-icon" aria-hidden="true">♡</span>
+        <div><h1>Quero adotar</h1><p>Um novo começo começa com um gesto de carinho.</p></div>
+    </div>
+    <div class="adoption-content">
+        <article class="adoption-intro">
+            <span class="eyebrow">COMO FUNCIONA?</span>
+            <h2>Uma amizade para a vida toda</h2>
+            <p>Escolha um animal que combine com sua família e preencha seus dados para demonstrar interesse.</p>
+            <ol class="steps-list">
+                <li><span>1</span><div><strong>Escolha seu pet</strong><small>Conheça os animais disponíveis.</small></div></li>
+                <li><span>2</span><div><strong>Conte um pouco sobre você</strong><small>Preencha o formulário de interesse.</small></div></li>
+                <li><span>3</span><div><strong>Prepare-se para uma nova amizade</strong><small>A equipe entrará em contato para combinar os próximos passos.</small></div></li>
+            </ol>
+        </article>
+        <section class="adoption-form-card">
+            <h2>Demonstrar interesse</h2>
+            <p id="texto-pet-selecionado">Selecione um pet na página de animais.</p>
+            <form id="form-adoção">
+                <label class="form-group" for="nome-candidato">Seu nome<input type="text" id="nome-candidato" placeholder="Digite seu nome completo" required></label>
+                <label class="form-group" for="email-candidato">Seu e-mail<input type="email" id="email-candidato" placeholder="voce@email.com" autocomplete="email" required></label>
+                <label class="form-group" for="data-visita">Data preferida para visita<input type="date" id="data-visita" required></label>
+                <label class="checkbox-group" for="termo-aceito"><input type="checkbox" id="termo-aceito" required><span>Li e aceito os termos de adoção responsável.</span></label>
+                <button class="button button-green full-width" type="submit">Enviar interesse <span aria-hidden="true">→</span></button>
+            </form>
+            <div id="confirmacao" class="form-message" role="status" aria-live="polite"></div>
+            <a class="text-link form-browse-link" href="#animais" data-view-link="animais">Ainda não escolheu? Veja os animais</a>
+            <p class="demo-notice">A solicitação será salva para a equipe responsável entrar em contato.</p>
+        </section>
+    </div>
+</section>

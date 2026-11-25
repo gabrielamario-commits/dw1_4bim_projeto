@@ -1,0 +1,52 @@
+.
+├── backend
+│   ├── adminController.js
+│   ├── adoptionController.js
+│   ├── animalController.js
+│   ├── app.js
+│   ├── authController.js
+│   ├── auth.js
+│   ├── categoriaController.js
+│   ├── database
+│   │   └── database.sql
+│   ├── database.js
+│   ├── package.json
+│   ├── package-lock.json
+│   ├── routes
+│   │   ├── adminRoutes.js
+│   │   ├── adoptionRoutes.js
+│   │   ├── animalRoutes.js
+│   │   ├── authRoutes.js
+│   │   └── categoriaRoutes.js
+│   ├── server.js
+│   └── test
+│       └── auth.test.js
+├── estrutura.txt
+└── frontend
+    ├── imagens
+    │   ├── fanta_peixe.jpeg
+    │   ├── filhotes.png
+    │   ├── floquinho.jpg
+    │   ├── flora_coelho.jpeg
+    │   ├── fred.jpg
+    │   ├── juca_passaro.jpeg
+    │   ├── luna.jpg
+    │   ├── lup_cachorro.jpeg
+    │   ├── mel.webp
+    │   ├── mingau.jpg
+    │   ├── nico_passaro.jpeg
+    │   ├── perola_peixe.jpeg
+    │   ├── pipoca.jpg
+    │   ├── pompom.jpg
+    │   ├── pretinha.jpg
+    │   ├── pudim_roedor.jpeg
+    │   ├── soneca_reptil.jpeg
+    │   ├── tambor.jpg
+    │   ├── thor.jpg
+    │   ├── tom_roedor.jpeg
+    │   └── zeca_passaro.jpeg
+    ├── index.html
+    ├── script.js
+    └── style.css
+
+7 directories, 43 files

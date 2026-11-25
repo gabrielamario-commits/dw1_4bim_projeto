@@ -1,0 +1,76 @@
+@import url("./style.css");
+
+.login-card button:disabled {
+    cursor: wait;
+    opacity: .7;
+}
+
+.login-view.active {
+    display: flex;
+    min-height: 548px;
+    align-items: center;
+    justify-content: center;
+    padding: 30px 20px;
+    background: linear-gradient(120deg, #f0f5f3, #f8faf9 48%, #edf2f0);
+}
+
+.login-card {
+    width: min(100%, 430px);
+    padding: 28px clamp(22px, 4vw, 43px);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: white;
+    box-shadow: 0 8px 24px rgba(23, 63, 62, .08);
+}
+
+.login-paw {
+    display: block;
+    margin-bottom: 7px;
+    color: var(--green);
+    text-align: center;
+    font-size: 24px;
+}
+
+.login-card h1 {
+    margin-bottom: 4px;
+    text-align: center;
+    font-size: 22px;
+}
+
+.remember-me {
+    margin: -2px 0 14px;
+}
+
+.login-register {
+    margin: 16px 0 0;
+    color: #718687;
+    text-align: center;
+    font-size: 9px;
+}
+
+.login-register a {
+    color: var(--green-dark);
+    font-weight: 800;
+}
+
+.preview-link {
+    display: block;
+    margin: 14px auto 0;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--green-dark);
+    cursor: pointer;
+    font-size: 9px;
+    font-weight: 800;
+    text-align: center;
+}
+
+@media (max-width: 600px) {
+.login-view.active {
+        padding: 14px;
+    }
+.login-card {
+        padding: 20px;
+    }
+}

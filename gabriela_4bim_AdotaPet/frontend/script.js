@@ -1,0 +1,525 @@
+const API_PROTOCOL = window.location.protocol === "https:" ? "https:" : "http:";
+const API_HOST = window.location.hostname || "localhost";
+const API_URL = `${API_PROTOCOL}//${API_HOST}:3001/api`;
+
+const categoriasDemonstracao = [
+    { id: 1, nome: "Gato" },
+    { id: 2, nome: "Cachorro" },
+    { id: 3, nome: "Coelho" },
+    { id: 4, nome: "Pássaro" },
+    { id: 5, nome: "Roedor" },
+    { id: 6, nome: "Réptil" },
+    { id: 7, nome: "Peixe" }
+];
+
+const animaisDemonstracao = [
+    { id: 1, nome: "Mingau", idade: "2 meses", imagem_url: "imagens/mingau.jpg", categoria_id: 1, categoria: "Gato" },
+    { id: 2, nome: "Pipoca", idade: "1 ano", imagem_url: "imagens/pipoca.jpg", categoria_id: 2, categoria: "Cachorro" },
+    { id: 3, nome: "Pompom", idade: "6 meses", imagem_url: "imagens/pompom.jpg", categoria_id: 3, categoria: "Coelho" },
+    { id: 4, nome: "Luna", idade: "3 anos", imagem_url: "imagens/luna.jpg", categoria_id: 1, categoria: "Gato" },
+    { id: 5, nome: "Fred", idade: "2 anos", imagem_url: "imagens/fred.jpg", categoria_id: 2, categoria: "Cachorro" },
+    { id: 6, nome: "Floquinho", idade: "4 meses", imagem_url: "imagens/floquinho.jpg", categoria_id: 1, categoria: "Gato" },
+    { id: 7, nome: "Thor", idade: "5 anos", imagem_url: "imagens/thor.jpg", categoria_id: 2, categoria: "Cachorro" },
+    { id: 8, nome: "Mel", idade: "1 ano", imagem_url: "imagens/mel.webp", categoria_id: 2, categoria: "Cachorro" },
+    { id: 9, nome: "Tambor", idade: "8 meses", imagem_url: "imagens/tambor.jpg", categoria_id: 3, categoria: "Coelho" },
+    { id: 10, nome: "Pretinha", idade: "2 anos", imagem_url: "imagens/pretinha.jpg", categoria_id: 1, categoria: "Gato" },
+    { id: 11, nome: "Lupi", idade: "1 ano", imagem_url: "imagens/lup_cachorro.jpeg", categoria_id: 2, categoria: "Cachorro" },
+    { id: 12, nome: "Filhotes", idade: "2 meses", imagem_url: "imagens/filhotes.png", categoria_id: 2, categoria: "Cachorro" },
+    { id: 13, nome: "Flora", idade: "5 meses", imagem_url: "imagens/flora_coelho.jpeg", categoria_id: 3, categoria: "Coelho" },
+    { id: 14, nome: "Juca", idade: "1 ano", imagem_url: "imagens/juca_passaro.jpeg", categoria_id: 4, categoria: "Pássaro" },
+    { id: 15, nome: "Nico", idade: "8 meses", imagem_url: "imagens/nico_passaro.jpeg", categoria_id: 4, categoria: "Pássaro" },
+    { id: 16, nome: "Zeca", idade: "2 anos", imagem_url: "imagens/zeca_passaro.jpeg", categoria_id: 4, categoria: "Pássaro" },
+    { id: 17, nome: "Pudim", idade: "6 meses", imagem_url: "imagens/pudim_roedor.jpeg", categoria_id: 5, categoria: "Roedor" },
+    { id: 18, nome: "Tom", idade: "1 ano", imagem_url: "imagens/tom_roedor.jpeg", categoria_id: 5, categoria: "Roedor" },
+    { id: 19, nome: "Soneca", idade: "3 anos", imagem_url: "imagens/soneca_reptil.jpeg", categoria_id: 6, categoria: "Réptil" },
+    { id: 20, nome: "Fanta", idade: "4 meses", imagem_url: "imagens/fanta_peixe.jpeg", categoria_id: 7, categoria: "Peixe" },
+    { id: 21, nome: "Pérola", idade: "1 ano", imagem_url: "imagens/perola_peixe.jpeg", categoria_id: 7, categoria: "Peixe" }
+];
+
+let animaisCarregados = [];
+let categoriasCarregadas = [];
+const avisosApi = new Set();
+let categoriaSelecionada = null;
+let petSelecionado = null;
+let termoBusca = "";
+let adminAuthenticated = false;
+let animaisVindosDoBanco = false;
+
+const escapeHtml = (value) => String(value ?? "").replace(/[&<>"']/g, (character) => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+})[character]);
+
+async function buscarDados(endpoint) {
+    const response = await fetch(`${API_URL}/${endpoint}`, {
+        credentials: "include"
+    });
+
+    if (!response.ok) {
+        const error = new Error(`Erro ${response.status} ao carregar os dados.`);
+        error.status = response.status;
+        throw error;
+    }
+
+    return response.json();
+}
+
+function mostrarErro(elementId, message) {
+    const element = document.getElementById(elementId);
+    if (!element) return;
+    element.innerHTML = `<p class="aviso erro-api">${escapeHtml(message)}</p>`;
+}
+
+function atualizarAvisoApi(mensagem) {
+    avisosApi.add(mensagem);
+    const aviso = document.getElementById("api-status");
+    aviso.textContent = `Banco de dados desconectado. Exibindo catálogo de demonstração; os dados ainda não foram salvos. ${[...avisosApi].join(" ")}`;
+    aviso.hidden = false;
+}
+
+function alternarPagina(pageName) {
+    const page = document.querySelector(`[data-page="${pageName}"]`)
+        ? pageName
+        : "inicio";
+
+    document.querySelectorAll(".page-view").forEach((section) => {
+        section.classList.toggle("active", section.dataset.page === page);
+    });
+
+    document.querySelectorAll(".main-nav [data-view]").forEach((link) => {
+        link.classList.toggle("active", link.dataset.view === page);
+    });
+
+    document.getElementById("main-nav").classList.remove("open");
+    document.getElementById("menu-toggle").setAttribute("aria-expanded", "false");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+async function carregarPainelAdmin() {
+    const erro = document.getElementById("admin-error");
+    erro.hidden = true;
+
+    try {
+        const dashboard = await buscarDados("admin/dashboard");
+        animaisCarregados = dashboard.animais;
+        categoriasCarregadas = dashboard.categorias;
+        document.getElementById("admin-email").textContent = dashboard.admin.email;
+        document.getElementById("stat-animais").textContent = animaisCarregados.length;
+        document.getElementById("stat-categorias").textContent = categoriasCarregadas.length;
+        document.getElementById("stat-solicitacoes").textContent = dashboard.solicitacoes.length;
+
+        const lista = document.getElementById("admin-animal-list");
+        const amostra = animaisCarregados.slice(0, 6);
+        lista.innerHTML = amostra.length
+            ? amostra.map((animal) => `
+                <div class="admin-animal-row">
+                    <img src="${escapeHtml(imagemDoAnimal(animal))}" alt="">
+                    <strong>${escapeHtml(animal.nome)}</strong>
+                    <span>${escapeHtml(animal.categoria || "Pet")}</span>
+                    <span class="availability">Disponível</span>
+                </div>
+            `).join("")
+            : `<p class="aviso">Nenhum animal cadastrado.</p>`;
+
+        renderizarSolicitacoes(dashboard.solicitacoes);
+        return true;
+    } catch (error) {
+        console.error("Erro ao carregar painel administrativo:", error);
+        if (error.status === 401) {
+            adminAuthenticated = false;
+            document.getElementById("admin-nav-link").hidden = true;
+            document.getElementById("login-message").className = "form-message error";
+            document.getElementById("login-message").textContent = "Sua sessão expirou. Entre novamente para acessar o painel.";
+            window.location.hash = "login";
+            return false;
+        }
+        erro.textContent = `${error.message} Verifique a conexão com o banco de dados.`;
+        erro.hidden = false;
+        return true;
+    }
+}
+
+function renderizarSolicitacoes(solicitacoes) {
+    const container = document.getElementById("admin-request-list");
+    if (!solicitacoes.length) {
+        container.innerHTML = `<tr><td colspan="6">Ainda não há solicitações de adoção.</td></tr>`;
+        return;
+    }
+
+    const statusOptions = [
+        ["pendente", "Pendente"],
+        ["aprovada", "Aprovada"],
+        ["recusada", "Recusada"]
+    ];
+
+    container.innerHTML = solicitacoes.map((solicitacao) => {
+        const dataVisita = new Date(`${solicitacao.data_visita}T00:00:00`).toLocaleDateString("pt-BR");
+        const dataSolicitacao = new Date(solicitacao.criado_em).toLocaleString("pt-BR");
+        return `
+            <tr>
+                <td>${escapeHtml(solicitacao.nome_candidato)}</td>
+                <td><a href="mailto:${escapeHtml(solicitacao.email_candidato)}">${escapeHtml(solicitacao.email_candidato)}</a></td>
+                <td>${escapeHtml(solicitacao.animal)}</td>
+                <td>${escapeHtml(dataVisita)}</td>
+                <td>${escapeHtml(dataSolicitacao)}</td>
+                <td>
+                    <select class="request-status" data-request-status="${escapeHtml(solicitacao.id)}" aria-label="Status da solicitação de ${escapeHtml(solicitacao.nome_candidato)}">
+                        ${statusOptions.map(([value, label]) => `
+                            <option value="${value}"${solicitacao.status === value ? " selected" : ""}>${label}</option>
+                        `).join("")}
+                    </select>
+                </td>
+            </tr>
+        `;
+    }).join("");
+}
+
+async function atualizarEndereco() {
+    const hashPage = window.location.hash.slice(1) || "inicio";
+    const requestedPage = hashPage === "solicitacoes" ? "painel" : hashPage;
+
+    if (requestedPage === "painel") {
+        try {
+            const user = await buscarDados("auth/me");
+            adminAuthenticated = user.role === "admin";
+            if (!adminAuthenticated) throw new Error("Acesso restrito à administração.");
+
+            document.getElementById("admin-nav-link").hidden = false;
+            if (!await carregarPainelAdmin()) return;
+        } catch (error) {
+            console.warn("Acesso administrativo recusado:", error.message);
+            adminAuthenticated = false;
+            document.getElementById("admin-nav-link").hidden = true;
+            alternarPagina("login");
+            document.getElementById("login-message").className = "form-message error";
+            document.getElementById("login-message").textContent = "Entre com a conta de administrador para acessar o painel.";
+            if (window.location.hash !== "#login") window.location.hash = "login";
+            return;
+        }
+    } else if (adminAuthenticated) {
+        document.getElementById("admin-nav-link").hidden = false;
+    }
+
+    alternarPagina(requestedPage);
+    if (hashPage === "solicitacoes" && requestedPage === "painel") {
+        document.getElementById("admin-requests").scrollIntoView({ behavior: "smooth" });
+    }
+}
+
+function imagemDoAnimal(animal) {
+    const imagem = String(animal.imagem_url || "").trim().replace(/^\/+/, "");
+    return imagem ? encodeURI(imagem) : "imagens/pompom.jpg";
+}
+
+function criarCard(animal, compact = false) {
+    return `
+        <article class="animal-card${compact ? " compact-card" : ""}">
+            <img src="${escapeHtml(imagemDoAnimal(animal))}" alt="${escapeHtml(animal.nome)}" loading="lazy">
+            <div class="animal-card-body">
+                <div class="animal-card-heading"><h3>${escapeHtml(animal.nome)}</h3><span class="availability">Disponível</span></div>
+                <p>${escapeHtml(animal.categoria || "Pet")} · ${escapeHtml(animal.idade || "Idade não informada")}</p>
+                <button class="button button-green card-select" type="button" data-select-animal="${escapeHtml(animal.id)}">Quero conhecer</button>
+            </div>
+        </article>
+    `;
+}
+
+function renderizarAnimais() {
+    const vitrine = document.getElementById("vitrine-animais");
+    const busca = termoBusca.toLocaleLowerCase("pt-BR");
+    const filtrados = animaisCarregados.filter((animal) => {
+        const correspondeCategoria = categoriaSelecionada === null
+            || Number(animal.categoria_id) === categoriaSelecionada
+            || categoriasCarregadas.some((categoria) =>
+                Number(categoria.id) === categoriaSelecionada
+                && categoria.nome === animal.categoria
+            );
+        const correspondeBusca = String(animal.nome || "")
+            .toLocaleLowerCase("pt-BR")
+            .includes(busca);
+        return correspondeCategoria && correspondeBusca;
+    });
+
+    document.getElementById("resultado-contagem").textContent =
+        `${filtrados.length} ${filtrados.length === 1 ? "animal encontrado" : "animais encontrados"}`;
+
+    if (!filtrados.length) {
+        vitrine.innerHTML = `<div class="empty-state"><span aria-hidden="true">🐾</span><h2>Nenhum animal encontrado</h2><p>Tente outro nome ou limpe os filtros.</p></div>`;
+        return;
+    }
+
+    vitrine.innerHTML = filtrados.map((animal) => criarCard(animal)).join("");
+}
+
+function renderizarDestaques() {
+    const container = document.getElementById("animais-destaque");
+    const destaques = animaisCarregados.slice(0, 4);
+
+    if (!destaques.length) {
+        container.innerHTML = `<p class="aviso erro-api">Não foi possível carregar os animais em destaque.</p>`;
+        return;
+    }
+
+    container.innerHTML = destaques.map((animal) => criarCard(animal, true)).join("");
+}
+
+function renderizarCategorias() {
+    const container = document.getElementById("lista-categorias");
+    const todos = `<button class="category-button${categoriaSelecionada === null ? " selected" : ""}" type="button" data-category="">🐾 <span>Todos</span></button>`;
+    const categorias = categoriasCarregadas.map((categoria) => `
+        <button class="category-button${categoriaSelecionada === Number(categoria.id) ? " selected" : ""}" type="button" data-category="${escapeHtml(categoria.id)}">
+            <span class="category-dot" aria-hidden="true">•</span><span>${escapeHtml(categoria.nome)}</span>
+        </button>
+    `).join("");
+
+    container.innerHTML = todos + categorias;
+}
+
+function selecionarPet(id) {
+    petSelecionado = animaisCarregados.find((animal) => String(animal.id) === String(id));
+    if (!petSelecionado) return;
+
+    document.getElementById("texto-pet-selecionado").innerHTML =
+        `Pet escolhido: <strong>${escapeHtml(petSelecionado.nome)}</strong> (${escapeHtml(petSelecionado.idade || "idade não informada")})`;
+    document.getElementById("confirmacao").textContent = "";
+    window.location.hash = "adotar";
+}
+
+async function carregarCategorias() {
+    try {
+        categoriasCarregadas = await buscarDados("categorias");
+        renderizarCategorias();
+    } catch (error) {
+        console.error("Erro ao carregar categorias:", error);
+        categoriasCarregadas = categoriasDemonstracao;
+        atualizarAvisoApi("As categorias exibidas são de demonstração.");
+        renderizarCategorias();
+        renderizarAnimais();
+    }
+}
+
+async function carregarAnimais() {
+    try {
+        animaisCarregados = await buscarDados("animais");
+        animaisVindosDoBanco = true;
+        renderizarAnimais();
+        renderizarDestaques();
+    } catch (error) {
+        console.error("Erro ao carregar animais:", error);
+        animaisCarregados = animaisDemonstracao;
+        animaisVindosDoBanco = false;
+        atualizarAvisoApi("Os animais exibidos são de demonstração.");
+        renderizarAnimais();
+        renderizarDestaques();
+    }
+}
+
+document.addEventListener("click", (event) => {
+    const target = event.target;
+    if (!(target instanceof Element)) return;
+
+    const pageLink = target.closest("[data-view], [data-view-link]");
+    if (pageLink) {
+        const page = pageLink.dataset.view || pageLink.dataset.viewLink;
+        if (page) {
+            if (pageLink.tagName === "A") window.location.hash = page;
+            else alternarPagina(page);
+        }
+    }
+
+    const categoryButton = target.closest("[data-category]");
+    if (categoryButton) {
+        categoriaSelecionada = categoryButton.dataset.category
+            ? Number(categoryButton.dataset.category)
+            : null;
+        renderizarCategorias();
+        renderizarAnimais();
+    }
+
+    const selectButton = target.closest("[data-select-animal]");
+    if (selectButton) selecionarPet(selectButton.dataset.selectAnimal);
+});
+
+document.getElementById("admin-request-list").addEventListener("change", async (event) => {
+    const select = event.target.closest("[data-request-status]");
+    if (!select) return;
+
+    select.disabled = true;
+    try {
+        const response = await fetch(`${API_URL}/admin/solicitacoes/${encodeURIComponent(select.dataset.requestStatus)}`, {
+            method: "PATCH",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ status: select.value })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.erro || "Não foi possível atualizar o status.");
+        document.getElementById("admin-error").hidden = true;
+    } catch (error) {
+        console.error("Erro ao atualizar status da solicitação:", error);
+        const aviso = document.getElementById("admin-error");
+        aviso.textContent = error.message;
+        aviso.hidden = false;
+        await carregarPainelAdmin();
+    } finally {
+        select.disabled = false;
+    }
+});
+
+document.getElementById("busca-animal").addEventListener("input", (event) => {
+    termoBusca = event.target.value;
+    renderizarAnimais();
+});
+
+document.getElementById("limpar-busca").addEventListener("click", () => {
+    document.getElementById("busca-animal").value = "";
+    termoBusca = "";
+    renderizarAnimais();
+});
+
+document.getElementById("limpar-filtros").addEventListener("click", () => {
+    categoriaSelecionada = null;
+    document.getElementById("busca-animal").value = "";
+    termoBusca = "";
+    renderizarCategorias();
+    renderizarAnimais();
+});
+
+document.getElementById("menu-toggle").addEventListener("click", (event) => {
+    const menu = document.getElementById("main-nav");
+    const isOpen = menu.classList.toggle("open");
+    event.currentTarget.setAttribute("aria-expanded", String(isOpen));
+});
+
+document.getElementById("form-adoção").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const mensagem = document.getElementById("confirmacao");
+
+    if (!petSelecionado) {
+        mensagem.className = "form-message error";
+        mensagem.textContent = "Escolha um animal antes de enviar seu interesse.";
+        return;
+    }
+
+    if (!animaisVindosDoBanco) {
+        mensagem.className = "form-message error";
+        mensagem.textContent = "O catálogo está em modo de demonstração. As solicitações só podem ser enviadas quando o banco de dados estiver conectado.";
+        return;
+    }
+
+    const botao = form.querySelector('button[type="submit"]');
+    botao.disabled = true;
+    mensagem.className = "form-message";
+    mensagem.textContent = "";
+
+    try {
+        const response = await fetch(`${API_URL}/solicitacoes-adocao`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                animal_id: petSelecionado.id,
+                nome: document.getElementById("nome-candidato").value,
+                email: document.getElementById("email-candidato").value,
+                data_visita: document.getElementById("data-visita").value,
+                termo_aceito: document.getElementById("termo-aceito").checked
+            })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.erro || "Não foi possível enviar sua solicitação.");
+
+        mensagem.className = "form-message info";
+        mensagem.textContent = `Pedido #${result.solicitacao.id} enviado para ${petSelecionado.nome}. A equipe entrará em contato pelo e-mail informado.`;
+        form.reset();
+        petSelecionado = null;
+        document.getElementById("texto-pet-selecionado").textContent = "Selecione outro pet na página de animais.";
+    } catch (error) {
+        console.error("Erro ao enviar solicitação de adoção:", error);
+        mensagem.className = "form-message error";
+        mensagem.textContent = error instanceof TypeError
+            ? "Não foi possível conectar ao servidor. Seus dados não foram enviados."
+            : error.message;
+    } finally {
+        botao.disabled = false;
+    }
+});
+
+document.getElementById("login-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const mensagem = document.getElementById("login-message");
+    const button = event.currentTarget.querySelector('button[type="submit"]');
+    button.disabled = true;
+    mensagem.className = "form-message";
+    mensagem.textContent = "";
+
+    try {
+        const response = await fetch(`${API_URL}/auth/login`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                email: document.getElementById("login-email").value,
+                password: document.getElementById("login-senha").value
+            })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.erro || "Não foi possível entrar.");
+
+        adminAuthenticated = true;
+        document.getElementById("admin-nav-link").hidden = false;
+        document.getElementById("login-form").reset();
+        window.location.hash = "painel";
+    } catch (error) {
+        console.error("Falha no login administrativo:", error);
+        mensagem.className = "form-message error";
+        mensagem.textContent = error instanceof TypeError
+            ? "Não foi possível conectar ao servidor. Verifique se o backend está ativo."
+            : error.message;
+    } finally {
+        button.disabled = false;
+    }
+});
+
+document.getElementById("admin-logout").addEventListener("click", async () => {
+    try {
+        const response = await fetch(`${API_URL}/auth/logout`, {
+            method: "POST",
+            credentials: "include"
+        });
+        if (!response.ok) {
+            throw new Error(`Não foi possível encerrar a sessão (erro ${response.status}).`);
+        }
+    } catch (error) {
+        console.error("Erro ao encerrar a sessão administrativa:", error);
+        const mensagem = document.getElementById("admin-error");
+        mensagem.textContent = "Não foi possível encerrar a sessão. Verifique se o servidor está ativo e tente novamente.";
+        mensagem.hidden = false;
+        return;
+    }
+
+    adminAuthenticated = false;
+    document.getElementById("admin-nav-link").hidden = true;
+    window.location.hash = "inicio";
+});
+
+document.getElementById("admin-date").textContent = new Intl.DateTimeFormat("pt-BR", {
+    dateStyle: "long"
+}).format(new Date());
+
+const hoje = new Date();
+const dataMinima = [
+    hoje.getFullYear(),
+    String(hoje.getMonth() + 1).padStart(2, "0"),
+    String(hoje.getDate()).padStart(2, "0")
+].join("-");
+document.getElementById("data-visita").min = dataMinima;
+
+window.addEventListener("hashchange", () => {
+    atualizarEndereco();
+});
+atualizarEndereco();
+carregarCategorias();
+carregarAnimais();
