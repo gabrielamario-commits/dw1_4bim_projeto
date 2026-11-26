@@ -4,7 +4,7 @@ const {
     destroySession,
     getAuthConfiguration,
     serializeSessionCookie
-} = require('../middlewares/auth');
+} = require('../auth');
 
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 const MAX_LOGIN_FAILURES = 5;

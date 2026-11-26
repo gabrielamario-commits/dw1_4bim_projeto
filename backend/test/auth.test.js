@@ -80,6 +80,18 @@ test('admin session requires valid credentials and protects the dashboard', asyn
     });
     assert.equal(deniedRequestUpdate.status, 401);
 
+    const deniedAnimalCreation = await fetch(`${baseUrl}/api/admin/animais`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({})
+    });
+    assert.equal(deniedAnimalCreation.status, 401);
+
+    const deniedAnimalDeletion = await fetch(`${baseUrl}/api/admin/animais/1`, {
+        method: 'DELETE'
+    });
+    assert.equal(deniedAnimalDeletion.status, 401);
+
     const validLogin = await fetch(`${baseUrl}/api/auth/login`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -89,10 +101,40 @@ test('admin session requires valid credentials and protects the dashboard', asyn
         })
     });
     const adminCookie = validLogin.headers.get('set-cookie').split(';', 1)[0];
+    const invalidAnimalCreation = await fetch(`${baseUrl}/api/admin/animais`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+            Cookie: adminCookie
+        },
+        body: JSON.stringify({ nome: '', idade: '', imagem_url: '', categoria_id: 0 })
+    });
+    assert.equal(invalidAnimalCreation.status, 400);
+
     const originalQuery = pool.query;
 
     try {
         pool.query = async (query, parameters) => {
+            if (query.includes('INSERT INTO animais')) {
+                assert.deepEqual(parameters, ['Bidu', '3 anos', 'imagens/bidu.jpg', 2]);
+                return {
+                    rowCount: 1,
+                    rows: [{
+                        id: 90,
+                        nome: 'Bidu',
+                        idade: '3 anos',
+                        imagem_url: 'imagens/bidu.jpg',
+                        categoria_id: 2
+                    }]
+                };
+            }
+            if (query.includes('DELETE FROM animais')) {
+                if (parameters[0] === 91) {
+                    throw Object.assign(new Error('Animal has adoption requests'), { code: '23503' });
+                }
+                assert.deepEqual(parameters, [90]);
+                return { rowCount: 1, rows: [{ id: 90 }] };
+            }
             if (query.includes('INSERT INTO solicitacoes_adocao')) {
                 assert.deepEqual(parameters.slice(0, 3), [2, 'Maria Silva', 'maria@example.com']);
                 return {
@@ -156,6 +198,36 @@ test('admin session requires valid credentials and protects the dashboard', asyn
         const dashboardData = await dashboard.json();
         assert.equal(dashboardData.solicitacoes.length, 1);
         assert.equal(dashboardData.solicitacoes[0].animal, 'Pipoca');
+
+        const createdAnimal = await fetch(`${baseUrl}/api/admin/animais`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                Cookie: adminCookie
+            },
+            body: JSON.stringify({
+                nome: 'Bidu',
+                idade: '3 anos',
+                imagem_url: 'imagens/bidu.jpg',
+                categoria_id: 2
+            })
+        });
+        assert.equal(createdAnimal.status, 201);
+        assert.equal((await createdAnimal.json()).animal.id, 90);
+
+        const deletedAnimal = await fetch(`${baseUrl}/api/admin/animais/90`, {
+            method: 'DELETE',
+            headers: { Cookie: adminCookie }
+        });
+        assert.equal(deletedAnimal.status, 200);
+        assert.equal((await deletedAnimal.json()).animal.id, 90);
+
+        const animalWithRequests = await fetch(`${baseUrl}/api/admin/animais/91`, {
+            method: 'DELETE',
+            headers: { Cookie: adminCookie }
+        });
+        assert.equal(animalWithRequests.status, 409);
+        assert.match((await animalWithRequests.json()).erro, /solicitações de adoção/);
 
         const updatedRequest = await fetch(`${baseUrl}/api/admin/solicitacoes/42`, {
             method: 'PATCH',

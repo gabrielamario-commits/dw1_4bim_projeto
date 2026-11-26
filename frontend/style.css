@@ -935,6 +935,15 @@ p {
     background: linear-gradient(120deg, #f0f5f3, #f8faf9 48%, #edf2f0);
 }
 
+body.animals-api-unavailable .hero-photo,
+body.animals-api-unavailable .login-photo {
+    display: none;
+}
+
+body.animals-api-unavailable .login-view.active {
+    grid-template-columns: minmax(0, 1fr);
+}
+
 .login-photo {
     position: relative;
     min-height: 390px;
@@ -1280,6 +1289,57 @@ p {
     color: var(--ink);
     text-overflow: ellipsis;
     white-space: nowrap;
+}
+
+.admin-animal-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 10px;
+    padding-top: 8px;
+}
+
+.admin-animal-form .form-group {
+    min-width: 0;
+    margin-bottom: 10px;
+}
+
+.admin-animal-form input,
+.admin-animal-form select {
+    width: 100%;
+    height: 34px;
+    padding: 0 9px;
+    border: 1px solid #dce7e5;
+    border-radius: 6px;
+    background: white;
+    color: var(--ink);
+    font: inherit;
+    font-size: 10px;
+}
+
+.admin-animal-form button {
+    grid-column: 1 / -1;
+    min-height: 34px;
+}
+
+.admin-animal-list {
+    max-height: 340px;
+    overflow-y: auto;
+}
+
+.admin-animal-delete {
+    padding: 5px 7px;
+    border: 1px solid #e8c3bf;
+    border-radius: 5px;
+    background: #fff1ef;
+    color: #91433e;
+    cursor: pointer;
+    font: inherit;
+    font-size: 8px;
+}
+
+.admin-animal-delete:disabled {
+    cursor: wait;
+    opacity: .6;
 }
 
 .admin-requests-card {
@@ -1782,6 +1842,14 @@ p {
 
     .admin-panels {
         grid-template-columns: 1fr;
+    }
+
+    .admin-animal-form {
+        grid-template-columns: 1fr;
+    }
+
+    .admin-animal-form button {
+        grid-column: auto;
     }
 }
 

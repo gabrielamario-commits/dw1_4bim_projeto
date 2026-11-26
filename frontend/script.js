@@ -1,40 +1,5 @@
-const API_PROTOCOL = window.location.protocol === "https:" ? "https:" : "http:";
-const API_HOST = window.location.hostname || "localhost";
-const API_URL = `${API_PROTOCOL}//${API_HOST}:3001/api`;
+const API_URL = `http://${window.location.hostname || "localhost"}:3001/api`;
 
-const categoriasDemonstracao = [
-    { id: 1, nome: "Gato" },
-    { id: 2, nome: "Cachorro" },
-    { id: 3, nome: "Coelho" },
-    { id: 4, nome: "Pássaro" },
-    { id: 5, nome: "Roedor" },
-    { id: 6, nome: "Réptil" },
-    { id: 7, nome: "Peixe" }
-];
-
-const animaisDemonstracao = [
-    { id: 1, nome: "Mingau", idade: "2 meses", imagem_url: "imagens/mingau.jpg", categoria_id: 1, categoria: "Gato" },
-    { id: 2, nome: "Pipoca", idade: "1 ano", imagem_url: "imagens/pipoca.jpg", categoria_id: 2, categoria: "Cachorro" },
-    { id: 3, nome: "Pompom", idade: "6 meses", imagem_url: "imagens/pompom.jpg", categoria_id: 3, categoria: "Coelho" },
-    { id: 4, nome: "Luna", idade: "3 anos", imagem_url: "imagens/luna.jpg", categoria_id: 1, categoria: "Gato" },
-    { id: 5, nome: "Fred", idade: "2 anos", imagem_url: "imagens/fred.jpg", categoria_id: 2, categoria: "Cachorro" },
-    { id: 6, nome: "Floquinho", idade: "4 meses", imagem_url: "imagens/floquinho.jpg", categoria_id: 1, categoria: "Gato" },
-    { id: 7, nome: "Thor", idade: "5 anos", imagem_url: "imagens/thor.jpg", categoria_id: 2, categoria: "Cachorro" },
-    { id: 8, nome: "Mel", idade: "1 ano", imagem_url: "imagens/mel.webp", categoria_id: 2, categoria: "Cachorro" },
-    { id: 9, nome: "Tambor", idade: "8 meses", imagem_url: "imagens/tambor.jpg", categoria_id: 3, categoria: "Coelho" },
-    { id: 10, nome: "Pretinha", idade: "2 anos", imagem_url: "imagens/pretinha.jpg", categoria_id: 1, categoria: "Gato" },
-    { id: 11, nome: "Lupi", idade: "1 ano", imagem_url: "imagens/lup_cachorro.jpeg", categoria_id: 2, categoria: "Cachorro" },
-    { id: 12, nome: "Filhotes", idade: "2 meses", imagem_url: "imagens/filhotes.png", categoria_id: 2, categoria: "Cachorro" },
-    { id: 13, nome: "Flora", idade: "5 meses", imagem_url: "imagens/flora_coelho.jpeg", categoria_id: 3, categoria: "Coelho" },
-    { id: 14, nome: "Juca", idade: "1 ano", imagem_url: "imagens/juca_passaro.jpeg", categoria_id: 4, categoria: "Pássaro" },
-    { id: 15, nome: "Nico", idade: "8 meses", imagem_url: "imagens/nico_passaro.jpeg", categoria_id: 4, categoria: "Pássaro" },
-    { id: 16, nome: "Zeca", idade: "2 anos", imagem_url: "imagens/zeca_passaro.jpeg", categoria_id: 4, categoria: "Pássaro" },
-    { id: 17, nome: "Pudim", idade: "6 meses", imagem_url: "imagens/pudim_roedor.jpeg", categoria_id: 5, categoria: "Roedor" },
-    { id: 18, nome: "Tom", idade: "1 ano", imagem_url: "imagens/tom_roedor.jpeg", categoria_id: 5, categoria: "Roedor" },
-    { id: 19, nome: "Soneca", idade: "3 anos", imagem_url: "imagens/soneca_reptil.jpeg", categoria_id: 6, categoria: "Réptil" },
-    { id: 20, nome: "Fanta", idade: "4 meses", imagem_url: "imagens/fanta_peixe.jpeg", categoria_id: 7, categoria: "Peixe" },
-    { id: 21, nome: "Pérola", idade: "1 ano", imagem_url: "imagens/perola_peixe.jpeg", categoria_id: 7, categoria: "Peixe" }
-];
 
 let animaisCarregados = [];
 let categoriasCarregadas = [];
@@ -76,7 +41,7 @@ function mostrarErro(elementId, message) {
 function atualizarAvisoApi(mensagem) {
     avisosApi.add(mensagem);
     const aviso = document.getElementById("api-status");
-    aviso.textContent = `Banco de dados desconectado. Exibindo catálogo de demonstração; os dados ainda não foram salvos. ${[...avisosApi].join(" ")}`;
+    aviso.textContent = `Não foi possível carregar os dados do banco. Nenhum animal de demonstração será exibido. ${[...avisosApi].join(" ")}`;
     aviso.hidden = false;
 }
 
@@ -111,19 +76,8 @@ async function carregarPainelAdmin() {
         document.getElementById("stat-categorias").textContent = categoriasCarregadas.length;
         document.getElementById("stat-solicitacoes").textContent = dashboard.solicitacoes.length;
 
-        const lista = document.getElementById("admin-animal-list");
-        const amostra = animaisCarregados.slice(0, 6);
-        lista.innerHTML = amostra.length
-            ? amostra.map((animal) => `
-                <div class="admin-animal-row">
-                    <img src="${escapeHtml(imagemDoAnimal(animal))}" alt="">
-                    <strong>${escapeHtml(animal.nome)}</strong>
-                    <span>${escapeHtml(animal.categoria || "Pet")}</span>
-                    <span class="availability">Disponível</span>
-                </div>
-            `).join("")
-            : `<p class="aviso">Nenhum animal cadastrado.</p>`;
-
+        renderizarAnimaisAdmin();
+        renderizarCategoriasAdmin();
         renderizarSolicitacoes(dashboard.solicitacoes);
         return true;
     } catch (error) {
@@ -140,6 +94,27 @@ async function carregarPainelAdmin() {
         erro.hidden = false;
         return true;
     }
+}
+
+function renderizarAnimaisAdmin() {
+    const lista = document.getElementById("admin-animal-list");
+    lista.innerHTML = animaisCarregados.length
+        ? animaisCarregados.map((animal) => `
+            <div class="admin-animal-row">
+                <img src="${escapeHtml(imagemDoAnimal(animal))}" alt="">
+                <strong>${escapeHtml(animal.nome)}</strong>
+                <span>${escapeHtml(animal.categoria || "Pet")}</span>
+                <button class="admin-animal-delete" type="button" data-animal-delete="${escapeHtml(animal.id)}" aria-label="Excluir ${escapeHtml(animal.nome)}">Excluir</button>
+            </div>
+        `).join("")
+        : `<p class="aviso">Nenhum animal cadastrado.</p>`;
+}
+
+function renderizarCategoriasAdmin() {
+    const select = document.getElementById("admin-animal-categoria");
+    select.innerHTML = `<option value="">Selecione uma categoria</option>${categoriasCarregadas.map((categoria) => `
+        <option value="${escapeHtml(categoria.id)}">${escapeHtml(categoria.nome)}</option>
+    `).join("")}`;
 }
 
 function renderizarSolicitacoes(solicitacoes) {
@@ -294,8 +269,8 @@ async function carregarCategorias() {
         renderizarCategorias();
     } catch (error) {
         console.error("Erro ao carregar categorias:", error);
-        categoriasCarregadas = categoriasDemonstracao;
-        atualizarAvisoApi("As categorias exibidas são de demonstração.");
+        categoriasCarregadas = [];
+        atualizarAvisoApi("Não foi possível carregar as categorias.");
         renderizarCategorias();
         renderizarAnimais();
     }
@@ -305,13 +280,15 @@ async function carregarAnimais() {
     try {
         animaisCarregados = await buscarDados("animais");
         animaisVindosDoBanco = true;
+        document.body.classList.remove("animals-api-unavailable");
         renderizarAnimais();
         renderizarDestaques();
     } catch (error) {
         console.error("Erro ao carregar animais:", error);
-        animaisCarregados = animaisDemonstracao;
+        animaisCarregados = [];
         animaisVindosDoBanco = false;
-        atualizarAvisoApi("Os animais exibidos são de demonstração.");
+        document.body.classList.add("animals-api-unavailable");
+        atualizarAvisoApi("Não foi possível carregar os animais.");
         renderizarAnimais();
         renderizarDestaques();
     }
@@ -369,6 +346,81 @@ document.getElementById("admin-request-list").addEventListener("change", async (
     }
 });
 
+document.getElementById("admin-animal-form").addEventListener("submit", async (event) => {
+    event.preventDefault();
+    const formulario = event.currentTarget;
+    const botao = formulario.querySelector('button[type="submit"]');
+    const mensagem = document.getElementById("admin-animal-message");
+    botao.disabled = true;
+    mensagem.className = "form-message";
+    mensagem.textContent = "";
+
+    try {
+        const response = await fetch(`${API_URL}/admin/animais`, {
+            method: "POST",
+            credentials: "include",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                nome: document.getElementById("admin-animal-nome").value,
+                idade: document.getElementById("admin-animal-idade").value,
+                categoria_id: document.getElementById("admin-animal-categoria").value,
+                imagem_url: document.getElementById("admin-animal-imagem").value
+            })
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.erro || "Não foi possível cadastrar o animal.");
+
+        formulario.reset();
+        await carregarPainelAdmin();
+        await carregarAnimais();
+        mensagem.className = "form-message info";
+        mensagem.textContent = `${result.animal.nome} foi cadastrado com sucesso.`;
+    } catch (error) {
+        console.error("Erro ao cadastrar animal:", error);
+        mensagem.className = "form-message error";
+        mensagem.textContent = error instanceof TypeError
+            ? "Não foi possível conectar ao servidor. O animal não foi cadastrado."
+            : error.message;
+    } finally {
+        botao.disabled = false;
+    }
+});
+
+document.getElementById("admin-animal-list").addEventListener("click", async (event) => {
+    if (!(event.target instanceof Element)) return;
+    const botao = event.target.closest("[data-animal-delete]");
+    if (!botao) return;
+
+    const animal = animaisCarregados.find((item) => String(item.id) === botao.dataset.animalDelete);
+    if (!animal || !window.confirm(`Tem certeza que deseja excluir ${animal.nome}?`)) return;
+
+    botao.disabled = true;
+    const mensagem = document.getElementById("admin-animal-message");
+    mensagem.className = "form-message";
+    mensagem.textContent = "";
+
+    try {
+        const response = await fetch(`${API_URL}/admin/animais/${encodeURIComponent(botao.dataset.animalDelete)}`, {
+            method: "DELETE",
+            credentials: "include"
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.erro || "Não foi possível excluir o animal.");
+
+        await carregarPainelAdmin();
+        await carregarAnimais();
+        mensagem.className = "form-message info";
+        mensagem.textContent = `${animal.nome} foi excluído com sucesso.`;
+    } catch (error) {
+        console.error("Erro ao excluir animal:", error);
+        mensagem.className = "form-message error";
+        mensagem.textContent = error instanceof TypeError
+            ? "Não foi possível conectar ao servidor. O animal não foi excluído."
+            : error.message;
+        botao.disabled = false;
+    }
+});
+
 document.getElementById("busca-animal").addEventListener("input", (event) => {
     termoBusca = event.target.value;
     renderizarAnimais();
@@ -396,8 +448,9 @@ document.getElementById("menu-toggle").addEventListener("click", (event) => {
 
 document.getElementById("form-adoção").addEventListener("submit", async (event) => {
     event.preventDefault();
-    const form = event.currentTarget;
     const mensagem = document.getElementById("confirmacao");
+    const formulario = event.currentTarget;
+    const botao = formulario.querySelector('button[type="submit"]');
 
     if (!petSelecionado) {
         mensagem.className = "form-message error";
@@ -411,7 +464,6 @@ document.getElementById("form-adoção").addEventListener("submit", async (event
         return;
     }
 
-    const botao = form.querySelector('button[type="submit"]');
     botao.disabled = true;
     mensagem.className = "form-message";
     mensagem.textContent = "";
@@ -433,7 +485,7 @@ document.getElementById("form-adoção").addEventListener("submit", async (event
 
         mensagem.className = "form-message info";
         mensagem.textContent = `Pedido #${result.solicitacao.id} enviado para ${petSelecionado.nome}. A equipe entrará em contato pelo e-mail informado.`;
-        form.reset();
+        formulario.reset();
         petSelecionado = null;
         document.getElementById("texto-pet-selecionado").textContent = "Selecione outro pet na página de animais.";
     } catch (error) {

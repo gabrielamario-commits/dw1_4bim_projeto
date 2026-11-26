@@ -7,7 +7,7 @@
     <title>AdotaPet — Mais amor, menos abandono</title>
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="animals-api-unavailable">
     <header class="site-header">
         <a class="brand" href="#inicio" aria-label="AdotaPet — início">
             <span class="brand-mark" aria-hidden="true">🐾</span>
@@ -68,7 +68,7 @@
                     <div id="lista-categorias" class="category-list" aria-label="Categorias"></div>
                     <button class="clear-filters" id="limpar-filtros" type="button">Limpar filtros</button>
                 </aside>
-                <section class="catalog-results" aria-live="polite">
+                <sectionrr class="catalog-results" aria-live="polite">
                     <div class="results-heading"><p id="resultado-contagem">Carregando animais...</p><span>Todos merecem uma família</span></div>
                     <div class="animal-grid" id="vitrine-animais"></div>
                 </section>
@@ -150,7 +150,18 @@
                     <article class="stat-card"><span>♙</span><div><small>Usuários</small><strong>Não disponível</strong></div></article>
                 </div>
                 <div class="admin-panels">
-                    <section class="admin-table-card"><div class="admin-card-heading"><div><h2>Animais cadastrados</h2><p>Lista carregada do banco de dados.</p></div><a class="text-link" href="#animais" data-view-link="animais">Ver todos →</a></div><div id="admin-animal-list" class="admin-animal-list"></div></section>
+                    <section class="admin-table-card">
+                        <div class="admin-card-heading"><div><h2>Gerenciar animais</h2><p>Cadastre animais ou remova os que não estão mais disponíveis.</p></div></div>
+                        <form id="admin-animal-form" class="admin-animal-form">
+                            <label class="form-group" for="admin-animal-nome">Nome<input type="text" id="admin-animal-nome" name="nome" maxlength="100" required></label>
+                            <label class="form-group" for="admin-animal-idade">Idade<input type="text" id="admin-animal-idade" name="idade" maxlength="50" placeholder="Ex.: 2 anos" required></label>
+                            <label class="form-group" for="admin-animal-categoria">Categoria<select id="admin-animal-categoria" name="categoria_id" required><option value="">Carregando categorias...</option></select></label>
+                            <label class="form-group" for="admin-animal-imagem">Caminho ou URL da imagem<input type="text" id="admin-animal-imagem" name="imagem_url" maxlength="2048" placeholder="Ex.: imagens/pet.jpg" required></label>
+                            <button class="button button-green full-width" type="submit">Adicionar animal</button>
+                        </form>
+                        <div id="admin-animal-message" class="form-message" role="status" aria-live="polite"></div>
+                        <div id="admin-animal-list" class="admin-animal-list"></div>
+                    </section>
                     <section class="quick-actions"><h2>Acesso rápido</h2><a href="#animais" data-view-link="animais">🐾 <span>Conhecer animais</span><b>→</b></a><a href="#adotar" data-view-link="adotar">♡ <span>Ver como adotar</span><b>→</b></a><p>Os pedidos de adoção aparecem abaixo e podem ser atualizados pela equipe.</p></section>
                 </div>
                 <section class="admin-table-card admin-requests-card" id="admin-requests">
