@@ -351,21 +351,24 @@ document.getElementById("admin-animal-form").addEventListener("submit", async (e
     const formulario = event.currentTarget;
     const botao = formulario.querySelector('button[type="submit"]');
     const mensagem = document.getElementById("admin-animal-message");
+    const imagem = document.getElementById("admin-animal-imagem").files[0];
     botao.disabled = true;
     mensagem.className = "form-message";
     mensagem.textContent = "";
 
     try {
-        const response = await fetch(`${API_URL}/admin/animais`, {
+        if (!imagem) throw new Error("Selecione uma imagem para o animal.");
+
+        const dados = new URLSearchParams({
+            nome: document.getElementById("admin-animal-nome").value,
+            idade: document.getElementById("admin-animal-idade").value,
+            categoria_id: document.getElementById("admin-animal-categoria").value
+        });
+        const response = await fetch(`${API_URL}/admin/animais?${dados}`, {
             method: "POST",
             credentials: "include",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-                nome: document.getElementById("admin-animal-nome").value,
-                idade: document.getElementById("admin-animal-idade").value,
-                categoria_id: document.getElementById("admin-animal-categoria").value,
-                imagem_url: document.getElementById("admin-animal-imagem").value
-            })
+            headers: { "Content-Type": imagem.type },
+            body: imagem
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.erro || "Não foi possível cadastrar o animal.");

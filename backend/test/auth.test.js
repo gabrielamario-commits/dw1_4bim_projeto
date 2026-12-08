@@ -1,6 +1,8 @@
 const assert = require('node:assert/strict');
 const { after, before, test } = require('node:test');
+const fs = require('node:fs/promises');
 const http = require('node:http');
+const path = require('node:path');
 const pool = require('../database');
 
 process.env.ADMIN_EMAIL = 'admin@adotapet.local';
@@ -116,6 +118,18 @@ test('admin session requires valid credentials and protects the dashboard', asyn
     try {
         pool.query = async (query, parameters) => {
             if (query.includes('INSERT INTO animais')) {
+                if (parameters[2].startsWith('imagens/animais/')) {
+                    return {
+                        rowCount: 1,
+                        rows: [{
+                            id: 92,
+                            nome: parameters[0],
+                            idade: parameters[1],
+                            imagem_url: parameters[2],
+                            categoria_id: parameters[3]
+                        }]
+                    };
+                }
                 assert.deepEqual(parameters, ['Bidu', '3 anos', 'imagens/bidu.jpg', 2]);
                 return {
                     rowCount: 1,
@@ -214,6 +228,29 @@ test('admin session requires valid credentials and protects the dashboard', asyn
         });
         assert.equal(createdAnimal.status, 201);
         assert.equal((await createdAnimal.json()).animal.id, 90);
+
+        const pngImage = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
+        const uploadedAnimal = await fetch(`${baseUrl}/api/admin/animais?${new URLSearchParams({
+            nome: 'Lili',
+            idade: '2 anos',
+            categoria_id: '2'
+        })}`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'image/png',
+                Cookie: adminCookie
+            },
+            body: pngImage
+        });
+        assert.equal(uploadedAnimal.status, 201);
+        const uploadedAnimalData = (await uploadedAnimal.json()).animal;
+        assert.match(uploadedAnimalData.imagem_url, /^imagens\/animais\/[a-f0-9-]+\.png$/);
+        const uploadedImagePath = path.resolve(__dirname, '../../frontend', uploadedAnimalData.imagem_url);
+        try {
+            assert.deepEqual(await fs.readFile(uploadedImagePath), pngImage);
+        } finally {
+            await fs.unlink(uploadedImagePath);
+        }
 
         const deletedAnimal = await fetch(`${baseUrl}/api/admin/animais/90`, {
             method: 'DELETE',

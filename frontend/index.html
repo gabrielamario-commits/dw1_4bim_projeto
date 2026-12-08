@@ -156,7 +156,7 @@
                             <label class="form-group" for="admin-animal-nome">Nome<input type="text" id="admin-animal-nome" name="nome" maxlength="100" required></label>
                             <label class="form-group" for="admin-animal-idade">Idade<input type="text" id="admin-animal-idade" name="idade" maxlength="50" placeholder="Ex.: 2 anos" required></label>
                             <label class="form-group" for="admin-animal-categoria">Categoria<select id="admin-animal-categoria" name="categoria_id" required><option value="">Carregando categorias...</option></select></label>
-                            <label class="form-group" for="admin-animal-imagem">Caminho ou URL da imagem<input type="text" id="admin-animal-imagem" name="imagem_url" maxlength="2048" placeholder="Ex.: imagens/pet.jpg" required></label>
+                            <label class="form-group" for="admin-animal-imagem">Imagem do animal<input type="file" id="admin-animal-imagem" name="imagem" accept="image/jpeg,image/png,image/webp" required><small>JPG, PNG ou WEBP; até 5 MB.</small></label>
                             <button class="button button-green full-width" type="submit">Adicionar animal</button>
                         </form>
                         <div id="admin-animal-message" class="form-message" role="status" aria-live="polite"></div>
